@@ -404,7 +404,9 @@ namespace TrueLayer.Signing.Tests
                 .Should()
                 .Throw<SignatureException>()
 // exception message changed between version 2.2 and 3.1 due to a migration from Newtonsoft.Json (Json.NET) to System.Text.Json
-#if (NETCOREAPP3_1 || NETCOREAPP3_1_OR_GREATER)
+#if NET11_0_OR_GREATER
+                .WithMessage("Failed to parse JWS: The input is not a valid Base-64 string as it contains a non-base 64 character, more than two padding characters, or an illegal character among the padding characters.");
+#elif (NETCOREAPP3_1 || NETCOREAPP3_1_OR_GREATER)
                 .WithMessage("Failed to parse JWS: 'j' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.");
 #else
                 .WithMessage("Failed to parse JWS: Unexpected character encountered while parsing value: j. Path '', line 0, position 0.");
@@ -426,7 +428,9 @@ namespace TrueLayer.Signing.Tests
                 .Should()
                 .Throw<SignatureException>()
 // exception message changed between version 2.2 and 3.1 due to a migration from Newtonsoft.Json (Json.NET) to System.Text.Json
-#if (NETCOREAPP3_1 || NETCOREAPP3_1_OR_GREATER)
+#if NET11_0_OR_GREATER
+                .WithMessage("Failed to parse JWS: The input is not a valid Base-64 string as it contains a non-base 64 character, more than two padding characters, or an illegal character among the padding characters.");
+#elif (NETCOREAPP3_1 || NETCOREAPP3_1_OR_GREATER)
                 .WithMessage("Failed to parse JWS: 'j' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.");
 #else
                 .WithMessage("Failed to parse JWS: Unexpected character encountered while parsing value: j. Path '', line 0, position 0.");
@@ -471,7 +475,9 @@ namespace TrueLayer.Signing.Tests
                 .Should()
                 .Throw<SignatureException>()
 // exception message changed between version 2.2 and 3.1 due to a migration from Newtonsoft.Json (Json.NET) to System.Text.Json
-#if (NETCOREAPP3_1 || NETCOREAPP3_1_OR_GREATER)
+#if NET11_0_OR_GREATER
+                .WithMessage("Failed to parse JWS: The input is not a valid Base-64 string as it contains a non-base 64 character, more than two padding characters, or an illegal character among the padding characters.");
+#elif (NETCOREAPP3_1 || NETCOREAPP3_1_OR_GREATER)
                 .WithMessage("Failed to parse JWS: 'j' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.");
 #else
                 .WithMessage("Failed to parse JWS: Unexpected character encountered while parsing value: j. Path '', line 0, position 0.");
