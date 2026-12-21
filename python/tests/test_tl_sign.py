@@ -1,3 +1,4 @@
+import base64
 import json
 import pytest
 
@@ -460,3 +461,54 @@ def test_payload_builder():
     )
 
     assert payload == test
+
+
+def _tl_signature_with_header(header) -> str:
+    header_b64 = base64.urlsafe_b64encode(json.dumps(header).encode()).rstrip(b"=")
+    signature_b64 = base64.urlsafe_b64encode(b"\x00" * 132).rstrip(b"=")
+    return f"{header_b64.decode()}..{signature_b64.decode()}"
+
+
+VALID_JWS_HEADER = {
+    "alg": "ES512",
+    "kid": KID,
+    "tl_version": "2",
+    "tl_headers": "",
+}
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        pytest.param({**VALID_JWS_HEADER, "typ": "JWT"}, id="unexpected-field"),
+        pytest.param(["alg", "ES512"], id="list"),
+        pytest.param("ES512", id="string"),
+        pytest.param(5, id="number"),
+        pytest.param(None, id="null"),
+        pytest.param({**VALID_JWS_HEADER, "tl_headers": 5}, id="tl_headers-number"),
+        pytest.param({**VALID_JWS_HEADER, "kid": None}, id="kid-null"),
+        pytest.param({**VALID_JWS_HEADER, "jku": ["a"]}, id="jku-list"),
+    ],
+)
+def test_malformed_jws_header_raises_signing_exception(header):
+    tl_signature = _tl_signature_with_header(header)
+
+    with pytest.raises(TlSigningException):
+        extract_jws_header(tl_signature)
+
+    with pytest.raises(TlSigningException):
+        (
+            verify_with_pem(PUBLIC_KEY)
+            .set_method(HttpMethod.POST)
+            .set_path("/path")
+            .set_body("")
+            .verify(tl_signature)
+        )
+
+
+def test_jws_header_with_optional_jku_is_accepted():
+    header = {**VALID_JWS_HEADER, "jku": "https://example.com/.well-known/jwks"}
+
+    jws_header = extract_jws_header(_tl_signature_with_header(header))
+
+    assert jws_header.jku == "https://example.com/.well-known/jwks"

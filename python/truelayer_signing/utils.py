@@ -52,9 +52,19 @@ class JwsHeader:
 
     @classmethod
     def from_dict(cls, header: Mapping[str, str]) -> "JwsHeader":
-        if any(
-            x not in header.keys() for x in ["alg", "kid", "tl_version", "tl_headers"]
-        ):
+        # The header comes from the untrusted Tl-Signature value, so check its
+        # shape before using it.
+        required = ["alg", "kid", "tl_version", "tl_headers"]
+        if not isinstance(header, Mapping):
+            raise TlSigningException("Invalid Header")
+
+        if any(x not in header for x in required):
+            raise TlSigningException("Invalid Header")
+
+        if set(header) - {*required, "jku"}:
+            raise TlSigningException("Invalid Header")
+
+        if any(not isinstance(value, str) for value in header.values()):
             raise TlSigningException("Invalid Header")
 
         if header["alg"] != SIGNING_ALGORITHM:
