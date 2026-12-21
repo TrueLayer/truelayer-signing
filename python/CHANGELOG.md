@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- Fix `verify`, `extract_jws_header` and `verify_with_jwks` raising `TypeError` or `AttributeError`
+  instead of `TlSigningException` when the `Tl-Signature` header is not a JSON object, has fields
+  other than `alg`, `kid`, `tl_version`, `tl_headers` and `jku`, or has a non-string value
+
 ## 0.4.0
 
 - **Drop support for Python 3.8 and 3.9 (both EOL); minimum is now Python 3.10**
